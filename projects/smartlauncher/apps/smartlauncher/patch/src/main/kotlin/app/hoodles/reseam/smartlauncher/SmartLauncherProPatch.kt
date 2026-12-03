@@ -69,11 +69,16 @@ private val purchaseItemsCtor = method("Smart Launcher purchase-items initialize
     opcode(Opcode.NEW_INSTANCE)
 }
 
-private val lifetimeItemField = purchaseItemsCtor
-    .point("lifetime marker") { string("lifetime") }
-    .next { opcode(Opcode.INVOKE_DIRECT) }
-    .next { opcode(Opcode.SPUT_OBJECT) }
-    .field("lifetime PurchasableItem field")
+// Exact 660260 DEX confirmation: cn9.<clinit> labels
+//   b: "unlockpro", c: "lifetime", d: "fp1", e: "subscription".
+// The old .next(INVOKE_DIRECT).next(SPUT_OBJECT) accidentally resolved d ("fp1")
+// because another INVOKE_DIRECT occurs before lifetime's SPUT. Never use that chain.
+private val lifetimeItemField = fieldTarget("build 026 lifetime PurchasableItem, cn9.c") {
+    val cls = purchaseItemsClass.classDef
+    val item = cls.staticFields.singleOrNull { it.name == "c" && it.fieldType == "Lz09;" }
+        ?: error("Smart Launcher 6.6 build 026: cn9.c lifetime field not found")
+    FieldRef(cls.descriptor, item.name, item.fieldType)
+}
 
 private val purchasableItemClass = classTarget("PurchasableItem class") {
     bytecode.findClass(lifetimeItemField.type)
