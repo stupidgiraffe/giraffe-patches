@@ -97,6 +97,35 @@ private val purchasableItemSet = method("PurchasableItem setter") {
     returns(Type.Void)
 }
 
+
+// Exact b026 contract: Lcn9;.c:()Z checks feature-pack entitlement,
+// Lcn9;.d:()Z checks overall SL3 Pro entitlement. The Premium UI uses
+// both plus the combined flow Lcn9;.f() which emits Lzm9; LicenseStatus.
+// Its Lzm9;.<init>(ZZ)V fields are hasSL3ProLicense, hasFeaturePack.
+// Patching only Lz09;.b() misses the raw Lo56; preference flow.
+private val hasFeaturePackAccess = method("Smart Launcher feature-pack entitlement") {
+    inClass(purchaseItemsClass)
+    name("c")
+    params()
+    returns(Type.Boolean)
+}
+private val hasSmartLauncherProAccess = method("Smart Launcher overall Pro entitlement") {
+    inClass(purchaseItemsClass)
+    name("d")
+    params()
+    returns(Type.Boolean)
+}
+private val licenseStatusClass = classTarget("Smart Launcher runtime LicenseStatus") {
+    bytecode.findClass("Lzm9;")
+        ?: error("Smart Launcher b026: reactive LicenseStatus Lzm9 missing")
+}
+private val licenseStatusCtor = method("Smart Launcher runtime license status constructor") {
+    inClass(licenseStatusClass)
+    name("<init>")
+    params(Type.Boolean, Type.Boolean)
+    returns(Type.Void)
+}
+
 private val getApp = method("Smart Launcher App getter") {
     flags(AccessFlags.PUBLIC or AccessFlags.STATIC)
     params()
@@ -162,6 +191,15 @@ val enableSmartLauncherPro = patch(SmartLauncherPatchStrings.enablePro) {
             whenEqual(thisObject, staticField(lifetimeItemField)) {
                 param(1).assign(bool(true))
             }
+        }
+        // The paywall and Compose views read more than the purchase-item getter:
+        // override direct Pro/feature-pack results and every LicenseStatus emitted
+        // by the raw preference-backed Flow (hasSL3ProLicense, hasFeaturePack).
+        hasSmartLauncherProAccess.after { returnTrue() }
+        hasFeaturePackAccess.after { returnTrue() }
+        licenseStatusCtor.before {
+            param(0).assign(bool(true))
+            param(1).assign(bool(true))
         }
         // The separate resume-time revocation dialog can reset user premium settings.
         startPremiumLossDialog.skipWhen { bool(true) }
