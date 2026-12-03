@@ -7,5 +7,5 @@ pluginManagement {
         }
     }
 }
-plugins { id("app.reseam.workspace") version "1.3.1" }
+plugins { id("app.reseam.workspace") version "1.3.2" }
 rootProject.name = "giraffe-patches"
