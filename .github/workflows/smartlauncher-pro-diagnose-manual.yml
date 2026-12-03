@@ -1,0 +1,46 @@
+name: Diagnose Smart Launcher b026 runtime entitlement (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Retrieve publisher's original APK and verify metadata
+        run: |
+          set -euo pipefail
+          mkdir -p report
+          curl -fL --retry 2 --connect-timeout 20 --max-time 140 "https://sl-builds.nyc3.cdn.digitaloceanspaces.com/sl-releases/SmartLauncher_latest.apk" -o smartlauncher.apk
+          sha256sum smartlauncher.apk | tee report/apk-sha.txt
+          for f in classes.dex classes2.dex classes3.dex; do unzip -p smartlauncher.apk "$f" | sha256sum | sed "s|-|$f|" >> report/dex-sha.txt; done
+          ls -lh smartlauncher.apk
+      - name: Install JADX 1.5.7 and analyze entitlement paths
+        run: |
+          set -euo pipefail
+          curl -fL --retry 2 --max-time 130 https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip -o jadx.zip
+          mkdir jadx
+          unzip -q jadx.zip -d jadx
+          chmod +x jadx/bin/jadx
+          jadx/bin/jadx -j 4 --no-res --no-debug-info -d decompiled smartlauncher.apk || true
+          find decompiled/sources -type f | wc -l > report/java-file-count.txt
+          rg -l -i 'hasPremiumAccessChanged|LeavingPremiumActivity|lifetime|isPremium|PremiumFeaturesActivity' decompiled/sources | head -200 > report/target-files.txt || true
+          rg -n -i --max-columns 240 'hasPremiumAccessChanged|LeavingPremiumActivity|lifetime|isPremium|isPro\(|isPremiumAccess|purchaseItem' decompiled/sources/ginlemon/flower/ 2>/dev/null | head -400 > report/premium-references.txt || true
+          for f in decompiled/sources/cn9.java decompiled/sources/z09.java decompiled/sources/ginlemon/flower/premium/advantages/PremiumFeaturesActivity.java decompiled/sources/ginlemon/flower/premium/LeavingPremiumActivity.java decompiled/sources/ginlemon/flower/App.java; do
+             if [ -f "$f" ]; then mkdir -p "report/classes/$(dirname "$f" | sed 's#^decompiled/sources/##')"; cp "$f" "report/classes/${f#decompiled/sources/}"; fi
+          done
+          find report -type f -printf '%p %s bytes\n' | sort
+      - uses: actions/upload-artifact@v4
+        with:
+          name: smartlauncher-b026-pro-entitlement-diagnosis
+          path: report/
+          if-no-files-found: error
+          retention-days: 2
