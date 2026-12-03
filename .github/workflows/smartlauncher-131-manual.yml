@@ -17,7 +17,7 @@ jobs:
       - name: Check out known-working runtime fix V2 source
         uses: actions/checkout@v4
         with:
-          ref: work/smartlauncher-b026-reseam-131
+          ref: work/smartlauncher-b026-pro-runtime-v3
 
       - name: Fail if engine version is stale
         run: |
@@ -86,16 +86,16 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp projects/smartlauncher/build/reseam/giraffe-smartlauncher.reseam dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1.reseam
+          cp projects/smartlauncher/build/reseam/giraffe-smartlauncher.reseam dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1-v3.reseam
           git config user.name "giraffe-patches-ci"
           git config user.email "actions@users.noreply.github.com"
-          git add -f dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1.reseam
+          git add -f dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1-v3.reseam
           git commit -m "build(smartlauncher): signed ReSeam 1.3.1 bundle [skip ci]"
-          git push origin HEAD:refs/heads/work/smartlauncher-b026-reseam-131
+          git push origin HEAD:refs/heads/work/smartlauncher-b026-pro-runtime-v3
 
       - uses: actions/upload-artifact@v4
         with:
-          name: giraffe-smartlauncher-6.6-b026-reseam-131
+          name: giraffe-smartlauncher-6.6-b026-reseam-131-v3
           path: projects/smartlauncher/build/reseam/giraffe-smartlauncher.reseam
           if-no-files-found: error
           retention-days: 7
