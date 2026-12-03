@@ -1,0 +1,101 @@
+name: Build Smart Launcher 6.6 b026 for ReSeam 1.3.1 (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out known-working runtime fix V2 source
+        uses: actions/checkout@v4
+        with:
+          ref: work/smartlauncher-b026-reseam-131
+
+      - name: Fail if engine version is stale
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request
+          u = "https://git.reseam.app/api/v1/repos/reseam/reseam/releases/latest"
+          req = urllib.request.Request(u, headers={"User-Agent":"giraffe-patches-one-shot"})
+          with urllib.request.urlopen(req, timeout=25) as f:
+              latest = json.load(f)["tag_name"]
+          assert latest == "v1.3.1", f"Upstream moved to {latest}: check API compatibility before rebuild"
+          print("Latest ReSeam engine", latest)
+          PY
+          grep -Fx 'plugins { id("app.reseam.workspace") version "1.3.1" }' projects/smartlauncher/settings.gradle.kts
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Install matching ReSeam CLI
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 2 --max-time 120 https://cdn.reseam.app/engine/v1.3.1/reseam-linux-x64 -o "$RUNNER_TEMP/reseam"
+          chmod +x "$RUNNER_TEMP/reseam"
+          "$RUNNER_TEMP/reseam" --version | grep -F '1.3.1'
+          echo "RESEAM_BIN=$RUNNER_TEMP/reseam" >> "$GITHUB_ENV"
+
+      - name: Use existing permanent bundle signing identity
+        env:
+          SIGNING_SEED: ${{ secrets.RESEAM_SIGNING_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          test -n "$SIGNING_SEED"
+          umask 077
+          printf '%s' "$SIGNING_SEED" | base64 --decode > "$RUNNER_TEMP/giraffe-signing.key"
+          test "$(wc -c < "$RUNNER_TEMP/giraffe-signing.key")" -eq 32
+          echo "RESEAM_BUNDLE_KEY=$RUNNER_TEMP/giraffe-signing.key" >> "$GITHUB_ENV"
+
+      - name: Compile Smart Launcher patch bundle
+        working-directory: projects/smartlauncher
+        run: |
+          set -euo pipefail
+          gradle --no-daemon --console=plain bundle
+          test -s build/reseam/giraffe-smartlauncher.reseam
+
+      - name: Validate target, exact engine, catalog and signature
+        working-directory: projects/smartlauncher
+        run: |
+          set -euo pipefail
+          BUNDLE=build/reseam/giraffe-smartlauncher.reseam
+          PUBKEY=9b5228381bdce62d03e9df9654f02c9ceb9c06fd67722aa201a6c01cc989d89b
+          unzip -t "$BUNDLE"
+          unzip -p "$BUNDLE" manifest.toml | grep -Fx 'engine = "1.3.1"'
+          unzip -p "$BUNDLE" manifest.toml | grep -F 'ginlemon.flowerfree'
+          unzip -p "$BUNDLE" manifest.toml | grep -F '6.6 build 026'
+          unzip -p "$BUNDLE" manifest.toml | grep -F 'Enable Pro'
+          test "$(unzip -p "$BUNDLE" manifest.pubkey | xxd -p -c 256)" = "$PUBKEY"
+          "$RESEAM_BIN" bundle list "$BUNDLE" --trust "$PUBKEY" --verbose
+          sha256sum "$BUNDLE"
+
+      - name: Publish directly downloadable signed bundle on isolated branch
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp projects/smartlauncher/build/reseam/giraffe-smartlauncher.reseam dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1.reseam
+          git config user.name "giraffe-patches-ci"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1.reseam
+          git commit -m "build(smartlauncher): signed ReSeam 1.3.1 bundle [skip ci]"
+          git push origin HEAD:refs/heads/work/smartlauncher-b026-reseam-131
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: giraffe-smartlauncher-6.6-b026-reseam-131
+          path: projects/smartlauncher/build/reseam/giraffe-smartlauncher.reseam
+          if-no-files-found: error
+          retention-days: 7
