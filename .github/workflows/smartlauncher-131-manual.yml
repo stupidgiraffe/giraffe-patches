@@ -1,4 +1,4 @@
-name: Build Smart Launcher 6.6 b026 for ReSeam 1.3.1 (manual)
+name: Build Smart Launcher 6.6 b026 for ReSeam 1.3.2 (manual)
 
 on:
   workflow_dispatch:
@@ -28,10 +28,10 @@ jobs:
           req = urllib.request.Request(u, headers={"User-Agent":"giraffe-patches-one-shot"})
           with urllib.request.urlopen(req, timeout=25) as f:
               latest = json.load(f)["tag_name"]
-          assert latest == "v1.3.1", f"Upstream moved to {latest}: check API compatibility before rebuild"
+          assert latest == "v1.3.2", f"Upstream moved to {latest}: check API compatibility before rebuild"
           print("Latest ReSeam engine", latest)
           PY
-          grep -Fx 'plugins { id("app.reseam.workspace") version "1.3.1" }' projects/smartlauncher/settings.gradle.kts
+          grep -Fx 'plugins { id("app.reseam.workspace") version "1.3.2" }' projects/smartlauncher/settings.gradle.kts
 
       - uses: actions/setup-java@v4
         with:
@@ -44,9 +44,9 @@ jobs:
       - name: Install matching ReSeam CLI
         run: |
           set -euo pipefail
-          curl -fLsS --retry 2 --max-time 120 https://cdn.reseam.app/engine/v1.3.1/reseam-linux-x64 -o "$RUNNER_TEMP/reseam"
+          curl -fLsS --retry 2 --max-time 120 https://cdn.reseam.app/engine/v1.3.2/reseam-linux-x64 -o "$RUNNER_TEMP/reseam"
           chmod +x "$RUNNER_TEMP/reseam"
-          "$RUNNER_TEMP/reseam" --version | grep -F '1.3.1'
+          "$RUNNER_TEMP/reseam" --version | grep -F '1.3.2'
           echo "RESEAM_BIN=$RUNNER_TEMP/reseam" >> "$GITHUB_ENV"
 
       - name: Use existing permanent bundle signing identity
@@ -74,7 +74,7 @@ jobs:
           BUNDLE=build/reseam/giraffe-smartlauncher.reseam
           PUBKEY=9b5228381bdce62d03e9df9654f02c9ceb9c06fd67722aa201a6c01cc989d89b
           unzip -t "$BUNDLE"
-          unzip -p "$BUNDLE" manifest.toml | grep -Fx 'engine = "1.3.1"'
+          unzip -p "$BUNDLE" manifest.toml | grep -Fx 'engine = "1.3.2"'
           unzip -p "$BUNDLE" manifest.toml | grep -F 'ginlemon.flowerfree'
           unzip -p "$BUNDLE" manifest.toml | grep -F '6.6 build 026'
           unzip -p "$BUNDLE" manifest.toml | grep -F 'Enable Pro'
@@ -86,11 +86,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp projects/smartlauncher/build/reseam/giraffe-smartlauncher.reseam dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1-v3.reseam
+          cp projects/smartlauncher/build/reseam/giraffe-smartlauncher.reseam dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.2-v3.reseam
           git config user.name "giraffe-patches-ci"
           git config user.email "actions@users.noreply.github.com"
-          git add -f dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.1-v3.reseam
-          git commit -m "build(smartlauncher): signed ReSeam 1.3.1 bundle [skip ci]"
+          git add -f dist/giraffe-smartlauncher-6.6-b026-reseam-1.3.2-v3.reseam
+          git commit -m "build(smartlauncher): signed ReSeam 1.3.2 bundle [skip ci]"
           git push origin HEAD:refs/heads/work/smartlauncher-b026-pro-runtime-v3
 
       - uses: actions/upload-artifact@v4
