@@ -10,4 +10,8 @@ Original base APK SHA-256: `46a07eaf6b7aee1bdea5e865f8a2f4d08de1467b9dd449cd569a
 
 Use the existing manual-only Icon Pack Studio workflow on this branch. It pins both SDK and CLI, uses the permanent signer secret, validates the signed catalog and uploads the resulting `.reseam`. No recurring builds or automated retries are configured.
 
-Validation status: DEX targets inspected; compilation, signed bundle validation and exact-input patch-stage test pending. Device behavior remains unverified until a user-visible runtime check.
+Validation: [manual build 50932966993](https://github.com/stupidgiraffe/giraffe-patches/actions/runs/50932966993) succeeded. Permanent signer and all bundle payload hashes were independently verified. Reseam 1.6.1 applied the bundle to the uploaded full 28-component APKM and wrote signed output: 1 applied, 0 failed. A control run with no selected patches confirmed exactly the intended two method bodies changed; no classes/methods were added or removed relative to control, class access flags were preserved, and all 27 split APK payloads matched control.
+
+Bundle SHA-256: `e2566ab6b84a30f097823d3a6c1db98a3362991bd9e143756b0d75b9f6f94f40`.
+
+Evidence level: real CLI patch-output verified; **phone runtime untested**. The first compile found generated string names are camelCase in this SDK; current source uses `enablePro` / `enableProDescription`.

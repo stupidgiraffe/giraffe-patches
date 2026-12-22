@@ -1,5 +1,15 @@
 # Compatibility and tested provenance
 
+## Icon Pack Studio 2.5 build 007 — Reseam engine 1.6.1 (2026-12-22)
+
+- Input: package `ginlemon.iconpackstudio`, version name `2.5 build 007`, code `250070`; full APKM SHA-256 `65b96746ab6abdd19298fccd2d594fade984e53a58ebe24243a986718c135992`, base SHA-256 `46a07eaf6b7aee1bdea5e865f8a2f4d08de1467b9dd449cd569a003bad9f1d60`.
+- Verified targets: `Ln42;.<init>(ZZ)V` found by unique `LicenseStatus(hasProAccess=` anchor, and static `ginlemon.flower.ipsLicense.billing.a.a()Z`. The old `b()Z` no longer exists; `b(Context)Z` delegates to `a()Z`.
+- [Successful manual build 50932966993](https://github.com/stupidgiraffe/giraffe-patches/actions/runs/50932966993), matching SDK/CLI 1.6.1, permanent signer preserved. Bundle SHA-256 `e2566ab6b84a30f097823d3a6c1db98a3362991bd9e143756b0d75b9f6f94f40`.
+- Real full-input patch run: 28 components; 1 applied, 0 failed; signed output written. No `--dry-run`: that flag only validates metadata and does not execute these hooks.
+- Comparison with no-selected-patch control: exactly those two methods changed; no added/removed classes or methods, all class access flags preserved; all 27 split APK payloads unchanged. Pro constructor sets the first Boolean true, leaves the subscription Boolean intact; aggregate returns true.
+- **Evidence: CLI patch-output verified; phone runtime untested.** No app installation was performed.
+
+
 ## Smart Launcher 6.6 build 026 — ReSeam engine 0.41.0 (2026-11-16)
 
 - Uploaded APK: `ginlemon.flowerfree`, version `6.6 build 026`, code `660260`, SHA-256 `304eade55ce297c3f874c3fa745cae5dc6dce08f35185bbe8855fa3cc3e7bdf3`. The developer's direct-download APK had the **identical SHA-256**.

@@ -2,7 +2,7 @@
 
 > **Latest validated Smart Launcher patch:** **6.6 build 026** (`660260`) for **ReSeam Manager 0.44.0 / engine 0.41.0**. The [manual signed build](https://github.com/stupidgiraffe/giraffe-patches/actions/runs/43843411678) applied to the **exact original APK** (1 patch + 1 dependency; 0 failures). On-device import/install/Pro and native backup/restore still need acceptance. Source and complete evidence: [projects/smartlauncher](projects/smartlauncher/README.md).
 
-> **Icon Pack Studio is separate:** its last verified targets are 2.4/2.5, previously built for older ReSeam engines; **do not treat that artifact as compatible with engine 0.41.0 without rebuilding**. Older Smart Launcher builds 021 and 024 remain historical.
+> **Icon Pack Studio:** 2.5 build 007 (250070), rebuilt with Reseam engine 1.6.1 for current Manager 1.13.0; permanent signature and real full-APKM patch output verified. Phone runtime untested. See [the isolated workspace](projects/iconpackstudio/README.md). Older IPS builds remain historical.
 
 <p align="center">
   <img src="assets/giraffe-patches-banner.svg" alt="Giraffe Patches — independent Android patches for Reseam" width="100%">
