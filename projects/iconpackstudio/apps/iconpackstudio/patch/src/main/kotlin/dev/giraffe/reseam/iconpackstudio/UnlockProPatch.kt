@@ -24,8 +24,8 @@ private val purchaseActive = purchaseFlagsClass.method("a") {
     returns(Type.Boolean)
 }
 
-val enableIconPackStudioPro = patch(IconPackStudioPatchStrings.enable_pro) {
-    description(IconPackStudioPatchStrings.enable_pro_description)
+val enableIconPackStudioPro = patch(IconPackStudioPatchStrings.enablePro) {
+    description(IconPackStudioPatchStrings.enableProDescription)
     compatibleWith("ginlemon.iconpackstudio"("2.5 build 007", 250070))
     execute {
         licenseStatusConstructor.before {
