@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="enable_pro">Enable Icon Pack Studio Pro</string>
+    <string name="enable_pro_description">Enable local Pro access in Icon Pack Studio 2.5 build 007 (250070).</string>
+</resources>

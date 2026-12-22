@@ -7,5 +7,5 @@ pluginManagement {
         }
     }
 }
-plugins { id("app.reseam.workspace") version "0.33.0" }
+plugins { id("app.reseam.workspace") version "1.6.1" }
 rootProject.name = "giraffe-iconpackstudio"

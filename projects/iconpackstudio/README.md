@@ -1,15 +1,13 @@
-# Icon Pack Studio — ReSeam 0.33.0
+# Icon Pack Studio 2.5 build 007 — Reseam 1.6.1
 
-This is a version-scoped Reseam 0.33.0 patch for Icon Pack Studio:
-- 2.4 build 001 (240010)
-- 2.5 build 001 (250010)
+Target: `ginlemon.iconpackstudio`, version name `2.5 build 007`, version code `250070`. Engine and workspace plugin: `1.6.1`; current Manager: `1.13.0` (verified 2026-12-22).
 
-The LicenseStatus class changed between the app builds, so the patch locates it with the stable `LicenseStatus(hasProAccess=` string. The relevant constructor retains the same two-Boolean signature. The obfuscated billing aggregate was also structurally checked in version 2.5.
+The unique `LicenseStatus(hasProAccess=` anchor resolves to `Ln42;` in classes2.dex. Its `(ZZ)V` constructor assigns parameter zero to the Pro field and parameter one to the subscription field. The Pro hook preserves subscription state. The billing aggregate is now static `ginlemon.flower.ipsLicense.billing.a.a()Z`; `b(Context)Z` delegates to it. The earlier `b()Z` matcher no longer exists.
 
-Use only the on-demand `Build Icon Pack Studio Reseam 0.33.0 (manual)` workflow. It compiles with matching Reseam 0.33.0 CLI/Gradle plugin and signs the resulting native `.reseam` bundle with the existing permanent key. It asserts the exact engine, advertised app versions, signing public key, and patch registration.
+The public patch ID and permanent signer are preserved. Labels use the current SDK string-table API. This bundle advertises only build 007; older known bundles remain available in repository history.
 
-Download the `giraffe-iconpackstudio-reseam-0.33.0` Actions artifact ZIP, extract the `.reseam` file, then import the file into ReSeam Manager 0.33.0.
+Original base APK SHA-256: `46a07eaf6b7aee1bdea5e865f8a2f4d08de1467b9dd449cd569a003bad9f1d60`. No app binaries or signing secrets are stored in the repository.
 
-Successful compilation and signed metadata checks do not prove device runtime behavior. No app binaries or signing secrets are stored in this repository. No automated/scheduled CI runs are needed.
+Use the existing manual-only Icon Pack Studio workflow on this branch. It pins both SDK and CLI, uses the permanent signer secret, validates the signed catalog and uploads the resulting `.reseam`. No recurring builds or automated retries are configured.
 
-ReSeam 0.33.0 manual signed build (2026-10-29): run [40734838816](https://github.com/stupidgiraffe/giraffe-patches/actions/runs/40734838816) succeeded. Bundle SHA-256 `f6e58f8715d8c610e89ec6f589fe88fc627feda4eecbb1817685676ff4733620`, signer `9b5228381bdce62d03e9df9654f02c9ceb9c06fd67722aa201a6c01cc989d89b`; metadata registers both app versions. No live APK patch-stage or device test yet.
+Validation status: DEX targets inspected; compilation, signed bundle validation and exact-input patch-stage test pending. Device behavior remains unverified until a user-visible runtime check.
